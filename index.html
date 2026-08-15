@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>道德经 · 日课</title>
+<style>
+  :root{
+    --paper:#EDEAE2;        /* 生宣纸底，微冷灰 */
+    --card:#F7F5EE;         /* 略亮的纸 */
+    --ink:#26241F;          /* 墨 */
+    --ink-2:#6B675C;        /* 次级墨 */
+    --ink-3:#9C978A;        /* 更淡 */
+    --line:#D8D3C6;         /* 淡墨线 */
+    --cinnabar:#A03A2A;     /* 朱砂·印章红 */
+    --cinnabar-soft:#B85A48;
+    --indigo:#3E5A4F;       /* 黛青 */
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+    --kai:"Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif;
+    --sans:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.7;
+    padding:0 0 60px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px}
+
+  /* ---------- 顶栏 ---------- */
+  .masthead{
+    display:flex;align-items:center;gap:14px;
+    padding:22px 4px 18px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:16px;
+  }
+  .seal{
+    flex:0 0 auto;
+    width:52px;height:52px;
+    border:2px solid var(--cinnabar);
+    color:var(--cinnabar);
+    font-family:var(--kai);
+    font-size:22px;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    transform:rotate(-4deg);
+    letter-spacing:2px;
+    border-radius:3px;
+  }
+  .masthead h1{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:2px}
+  .masthead .sub{font-size:12px;color:var(--ink-2);letter-spacing:1px;margin-top:2px}
+
+  /* ---------- 通用面板 ---------- */
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px 16px;
+    margin-bottom:14px;
+    box-shadow:0 1px 2px rgba(38,36,31,.04);
+  }
+  .kicker{
+    font-family:var(--serif);font-size:15px;font-weight:600;
+    letter-spacing:2px;color:var(--ink);
+    margin-bottom:12px;display:flex;align-items:center;gap:8px;
+  }
+  .kicker::before{
+    content:"";width:4px;height:16px;background:var(--cinnabar);
+    border-radius:2px;display:inline-block;
+  }
+
+  /* ---------- 进度总览 ---------- */
+  .bigline{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+  .bigline .num{font-family:var(--serif);font-size:40px;font-weight:700;color:var(--cinnabar);line-height:1}
+  .bigline .lbl{font-size:13px;color:var(--ink-2)}
+  .bigline .pct{margin-left:auto;font-size:13px;color:var(--ink-3)}
+  .grid{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-bottom:14px}
+  .cell{
+    aspect-ratio:1/1;min-height:26px;border:1px solid var(--line);border-radius:2px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:9px;color:var(--ink-3);cursor:pointer;
+    font-family:var(--serif);
+    transition:transform .1s ease, background .15s ease, color .15s ease;
+    user-select:none;
+  }
+  .cell:active{transform:scale(.92)}
+  .cell.done{background:var(--cinnabar);border-color:var(--cinnabar);color:#F7F3EA}
+  .cell.cur{box-shadow:0 0 0 2px var(--indigo) inset;border-color:var(--indigo)}
+  .bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--cinnabar);width:0;transition:width .4s ease}
+
+  /* ---------- 表单 ---------- */
+  .field{display:block;margin-bottom:12px}
+  .field .lbl{font-size:12px;color:var(--ink-2);display:block;margin-bottom:5px;letter-spacing:1px}
+  input[type=date],select,textarea{
+    width:100%;font-size:15px;font-family:var(--sans);
+    padding:10px 12px;border:1px solid var(--line);border-radius:8px;
+    background:#fff;color:var(--ink);
+    outline:none;-webkit-appearance:none;appearance:none;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--cinnabar-soft);box-shadow:0 0 0 3px rgba(160,58,42,.08)}
+  textarea{min-height:110px;resize:vertical;line-height:1.7}
+  .preview{
+    font-family:var(--kai);font-size:13px;color:var(--ink-2);
+    background:var(--paper);border:1px dashed var(--line);border-radius:8px;
+    padding:10px 12px;margin:-4px 0 12px;line-height:1.9;
+  }
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{
+    font-family:var(--sans);font-size:15px;padding:11px 20px;
+    border-radius:8px;border:1px solid transparent;cursor:pointer;
+    letter-spacing:1px;transition:transform .1s ease,opacity .15s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--cinnabar);color:#F7F3EA;font-weight:600}
+  .btn.accent{background:var(--indigo);color:#F2F5F0;font-weight:600}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--ink-2)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .hint{font-size:12px;color:var(--cinnabar);margin-top:8px}
+  .hidden{display:none!important}
+
+  /* ---------- 诵读 ---------- */
+  .rtitle{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:1px;margin-bottom:10px;color:var(--indigo)}
+  .rtitle small{font-size:12px;color:var(--ink-3);font-weight:400;margin-left:6px}
+  .rtext{font-family:var(--kai);font-size:17px;line-height:2.15;letter-spacing:1px}
+  .ju{
+    display:inline;border-radius:3px;
+    transition:background .2s ease;
+  }
+  .ju.active{background:rgba(160,58,42,.14);box-shadow:0 0 0 1px rgba(160,58,42,.25)}
+  ruby rt{font-size:9px;color:var(--cinnabar);letter-spacing:0;font-family:var(--sans)}
+  .rtools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .rtools select{width:auto;padding:6px 8px;font-size:13px}
+  .toggle{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--ink-2)}
+  .toggle input{width:16px;height:16px}
+  details{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+  summary{font-size:13px;color:var(--ink-2);cursor:pointer;letter-spacing:1px;user-select:none}
+  details p{font-family:var(--sans);font-size:14px;color:var(--ink-2);margin-top:10px;line-height:1.9}
+
+  /* ---------- 已学章节 tags ---------- */
+  .tags{display:flex;flex-wrap:wrap;gap:8px}
+  .tag{
+    font-size:12px;padding:4px 10px;border-radius:20px;
+    background:var(--paper);border:1px solid var(--line);color:var(--ink-2);
+    cursor:pointer;
+  }
+  .tag b{color:var(--cinnabar);font-weight:600}
+  .empty{font-size:13px;color:var(--ink-3);padding:8px 2px}
+
+  /* ---------- 历史 & 搜索 ---------- */
+  .search{
+    width:100%;font-size:15px;padding:10px 12px;border:1px solid var(--line);
+    border-radius:8px;background:#fff;margin-bottom:12px;outline:none;
+  }
+  .search:focus{border-color:var(--cinnabar-soft)}
+  .item{border-top:1px solid var(--line);padding:12px 2px}
+  .item:first-child{border-top:none}
+  .item .meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);margin-bottom:5px}
+  .item .chap{
+    font-family:var(--serif);color:var(--cinnabar);font-weight:600;font-size:13px;
+    background:rgba(160,58,42,.08);padding:1px 8px;border-radius:12px;
+  }
+  .item .body{font-size:14px;color:var(--ink);line-height:1.8;white-space:pre-wrap}
+  .item .ops{margin-top:8px;display:flex;gap:14px}
+  .item .ops button{background:none;border:none;font-size:12px;color:var(--ink-2);cursor:pointer;letter-spacing:1px;padding:0}
+  .item .ops .del{color:var(--cinnabar)}
+  .backup{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  footer{text-align:center;font-size:11px;color:var(--ink-3);margin-top:22px;letter-spacing:1px}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+    background:var(--ink);color:var(--paper);font-size:13px;
+    padding:9px 18px;border-radius:20px;letter-spacing:1px;
+    opacity:0;transition:opacity .25s ease;pointer-events:none;z-index:99;
+  }
+  .toast.show{opacity:.95}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="seal">日课</div>
+    <div>
+      <h1>道德经 · 日课</h1>
+      <p class="sub">每日一章 · 观复归根</p>
+    </div>
+  </header>
+
+  <!-- 进度总览 -->
+  <section class="panel">
+    <div class="bigline">
+      <span class="num" id="num">0</span>
+      <span class="lbl">已学 / 八十一章</span>
+      <span class="pct" id="pct">0%</span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="bar"><i id="bar"></i></div>
+  </section>
+
+  <!-- 今日学习 -->
+  <section class="panel">
+    <h2 class="kicker">今日学习</h2>
+    <label class="field"><span class="lbl">日期</span>
+      <input type="date" id="date">
+    </label>
+    <label class="field"><span class="lbl">章节</span>
+      <select id="chapter"></select>
+    </label>
+    <p class="preview" id="preview"></p>
+  </section>
+
+  <!-- 本章诵读 -->
+  <section class="panel" id="recital">
+    <h2 class="kicker">本章诵读</h2>
+    <h3 class="rtitle" id="rtitle"></h3>
+    <div class="rtext" id="rtext"></div>
+    <div class="rtools">
+      <button class="btn accent" id="speak">朗读本章</button>
+      <button class="btn ghost" id="stop">停止</button>
+      <button class="btn ghost" id="importAudio">导入真人音频</button>
+      <button class="btn ghost hidden" id="clearAudio">清除音频</button>
+      <input type="file" id="audioFile" accept="audio/*" class="hidden">
+      <label class="toggle">语速
+        <select id="rate">
+          <option value="0.7">慢</option>
+          <option value="1.0" selected>常</option>
+          <option value="1.2">快</option>
+        </select>
+      </label>
+      <label class="toggle">注音
+        <input type="checkbox" id="ruby" checked>
+      </label>
+    </div>
+    <details>
+      <summary>白话译文</summary>
+      <p id="ryi"></p>
+    </details>
+    <label class="field" style="margin-top:14px"><span class="lbl">学习感悟</span>
+      <textarea id="note" placeholder="这一章对我有什么用？想到什么就写什么…"></textarea>
+    </label>
+    <div class="actions">
+      <button class="btn primary" id="save">记下这一章</button>
+      <button class="btn ghost hidden" id="cancel">取消编辑</button>
+    </div>
+    <p class="hint hidden" id="editHint">正在编辑一条记录，改完点「记下这一章」保存</p>
+  </section>
+
+  <!-- 已学章节 -->
+  <section class="panel">
+    <h2 class="kicker">已学章节</h2>
+    <div class="tags" id="tags"></div>
+  </section>
+
+  <!-- 打卡记录 -->
+  <section class="panel">
+    <h2 class="kicker">历史记录</h2>
+    <input class="search" id="search" type="search" placeholder="搜章节号（如 8）或感悟关键词…">
+    <div id="history"></div>
+    <div class="backup">
+      <button class="btn ghost" id="exportBtn">导出备份</button>
+      <button class="btn ghost" id="importBtn">导入备份</button>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    </div>
+    <p class="hint" style="color:var(--ink-3)">换手机或清理浏览器前先导出备份，防止记录丢失</p>
+  </section>
+
+  <footer>道可道，非常道 · 数据仅存于本机浏览器</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>/* 《道德经》81章数据（通行本·王弼本为主）
+ * text: 原文（已按通行标点断句，便于逐句朗读）
+ * t: 章题（据首句/主题拟，便于识别）
+ * yi: 简短白话译文
+ */
+window.DDJ = {
+  chapters: [
+    {n:1,t:"众妙之门",text:"道可道，非常道；名可名，非常名。无名天地之始，有名万物之母。故常无欲，以观其妙；常有欲，以观其徼。此两者同出而异名，同谓之玄。玄之又玄，众妙之门。",yi:"能说出口的“道”，不是永恒的道；能叫得出的“名”，不是永恒的名。从“无”观其奥妙，从“有”观其边界，二者同源而异名，玄而又玄，是一切奥妙的门径。"},
+    {n:2,t:"有无相生",text:"天下皆知美之为美，斯恶已；皆知善之为善，斯不善已。故有无相生，难易相成，长短相形，高下相倾，音声相和，前后相随。是以圣人处无为之事，行不言之教。万物作焉而不辞，生而不有，为而不恃，功成而弗居。夫唯弗居，是以不去。",yi:"美丑、善恶、有无、难易都是相对而生。圣人以“无为”处事、以“不言”施教，做成事却不居功，正因不居功，功绩才长存。"},
+    {n:3,t:"为无为",text:"不尚贤，使民不争；不贵难得之货，使民不为盗；不见可欲，使民心不乱。是以圣人之治，虚其心，实其腹，弱其志，强其骨。常使民无知无欲，使夫智者不敢为也。为无为，则无不治。",yi:"不标榜贤能、不抬高稀有之物、不炫耀诱人之欲，百姓便不争、不盗、不乱。圣人让人心安、温饱、少妄念，行“无为”，反而无不治。"},
+    {n:4,t:"和光同尘",text:"道冲而用之或不盈，渊兮似万物之宗。挫其锐，解其纷，和其光，同其尘。湛兮似或存。吾不知谁之子，象帝之先。",yi:"道空虚却用之不尽，深远得像万物之源。它磨去锋芒、消解纷扰、调和光芒、混同尘世，幽隐却似乎长存，先于一切而存在。"},
+    {n:5,t:"守中",text:"天地不仁，以万物为刍狗；圣人不仁，以百姓为刍狗。天地之间，其犹橐籥乎？虚而不屈，动而愈出。多言数穷，不如守中。",yi:"天地不偏私，任万物自生自灭；圣人效法天地，不刻意施恩。天地之间像风箱，虚空却不竭，越动越出。话多反易穷尽，不如持守中道。"},
+    {n:6,t:"谷神不死",text:"谷神不死，是谓玄牝。玄牝之门，是谓天地根。绵绵若存，用之不勤。",yi:"虚空如谷的神明永在，就是玄妙的母性；这母性之门是天地之根，绵延不绝，取用不尽。"},
+    {n:7,t:"天长地久",text:"天长地久。天地所以能长且久者，以其不自生，故能长生。是以圣人后其身而身先，外其身而身存。非以其无私邪？故能成其私。",yi:"天地长久，因它不为自己而生。圣人把自己放在后面反而居前，置自身度外反而保全，正因无私，才成就了自己。"},
+    {n:8,t:"上善若水",text:"上善若水。水善利万物而不争，处众人之所恶，故几于道。居善地，心善渊，与善仁，言善信，政善治，事善能，动善时。夫唯不争，故无尤。",yi:"最高的善像水，利万物而不争，甘居人下，最接近道。居处、存心、待人、言语、为政、做事、行动都如水，因不争，所以没有过失。"},
+    {n:9,t:"功遂身退",text:"持而盈之，不如其已。揣而锐之，不可长保。金玉满堂，莫之能守。富贵而骄，自遗其咎。功遂身退，天之道也。",yi:"把持到满溢不如适时而止，磨得锋利难保长久，金玉满堂守不住，富贵而骄自取祸。功成身退，才合天道。"},
+    {n:10,t:"玄德",text:"载营魄抱一，能无离乎？专气致柔，能如婴儿乎？涤除玄览，能无疵乎？爱民治国，能无为乎？天门开阖，能为雌乎？明白四达，能无知乎？生之畜之，生而不有，为而不恃，长而不宰，是谓玄德。",yi:"身心合一而不离、聚气致柔如婴儿、涤除杂念而无瑕、治国能无为、守静能居雌、通达能似无知。生养而不占有、不倚仗、不主宰，就是玄德。"},
+    {n:11,t:"无之为用",text:"三十辐共一毂，当其无，有车之用。埏埴以为器，当其无，有器之用。凿户牖以为室，当其无，有室之用。故有之以为利，无之以为用。",yi:"车轮因毂中空虚才能转动，器皿因中空才能盛物，房屋因门窗中空才能居住。“有”给人便利，“无”才真正起作用。"},
+    {n:12,t:"为腹不为目",text:"五色令人目盲，五音令人耳聋，五味令人口爽，驰骋畋猎令人心发狂，难得之货令人行妨。是以圣人为腹不为目，故去彼取此。",yi:"缤纷的色彩、嘈杂的音乐、厚味、纵猎、珍宝，都会惑乱身心。圣人只求温饱、不为外物所惑，故弃浮华而取本真。"},
+    {n:13,t:"宠辱若惊",text:"宠辱若惊，贵大患若身。何谓宠辱若惊？宠为下，得之若惊，失之若惊，是谓宠辱若惊。何谓贵大患若身？吾所以有大患者，为吾有身，及吾无身，吾有何患？故贵以身为天下，若可寄天下；爱以身为天下，若可托天下。",yi:"得宠与受辱都令人心惊，把祸患看得像身体一样重。若能像珍重自身那样珍重天下，才可把天下托付给他。"},
+    {n:14,t:"道纪",text:"视之不见名曰夷，听之不闻名曰希，搏之不得名曰微。此三者不可致诘，故混而为一。其上不皦，其下不昧，绳绳不可名，复归于无物。是谓无状之状，无物之象，是谓惚恍。迎之不见其首，随之不见其后。执古之道，以御今之有。能知古始，是谓道纪。",yi:"道看不见、听不到、摸不着，混而为一；没有形象，迎不见首、随不见尾。把握亘古之道，才能驾驭当下，这就是道的纲纪。"},
+    {n:15,t:"微妙玄通",text:"古之善为士者，微妙玄通，深不可识。夫唯不可识，故强为之容：豫兮若冬涉川，犹兮若畏四邻，俨兮其若客，涣兮若冰之将释，敦兮其若朴，旷兮其若谷，混兮其若浊。孰能浊以静之徐清？孰能安以久动之徐生？保此道者不欲盈。夫唯不盈，故能蔽而新成。",yi:"古时得道之人深不可测：谨慎如履薄冰、警觉如畏四邻、庄重如作客、洒脱如冰释、敦厚如原木、开阔如山谷。能由浊转清、由静生动，因不追求盈满，故能历久弥新。"},
+    {n:16,t:"致虚守静",text:"致虚极，守静笃。万物并作，吾以观复。夫物芸芸，各复归其根。归根曰静，静曰复命，复命曰常，知常曰明。不知常，妄作凶。知常容，容乃公，公乃王，王乃天，天乃道，道乃久，没身不殆。",yi:"使心空明、守持宁静。万物纷纷，终各归其根；归根曰静，静即复命，复命是常道，知常道才是明。不知常道、妄动必招祸。"},
+    {n:17,t:"太上",text:"太上，下知有之；其次，亲而誉之；其次，畏之；其次，侮之。信不足焉，有不信焉。悠兮其贵言。功成事遂，百姓皆谓我自然。",yi:"最好的统治者，百姓只知有他；其次亲近赞美，其次畏惧，最次轻侮。少发号令，功成之后百姓都说“本来就是这样的”。"},
+    {n:18,t:"大道废",text:"大道废，有仁义；智慧出，有大伪；六亲不和，有孝慈；国家昏乱，有忠臣。",yi:"大道废弃才标榜仁义，智巧出现才有虚伪，六亲不和才显孝慈，国家昏乱才有忠臣——都是失常后的补偿。"},
+    {n:19,t:"见素抱朴",text:"绝圣弃智，民利百倍；绝仁弃义，民复孝慈；绝巧弃利，盗贼无有。此三者以为文不足，故令有所属：见素抱朴，少私寡欲。",yi:"抛弃伪圣与智巧、抛弃伪仁与假义、抛弃机巧与贪利，百姓反而受益、复归纯朴。归根结底是：保持本真、少私寡欲。"},
+    {n:20,t:"独异于人",text:"绝学无忧。唯之与阿，相去几何？善之与恶，相去若何？人之所畏，不可不畏。荒兮其未央哉！众人熙熙，如享太牢，如春登台。我独泊兮其未兆，如婴儿之未孩，傫傫兮若无所归。众人皆有余，而我独若遗。我愚人之心也哉！沌沌兮！俗人昭昭，我独昏昏；俗人察察，我独闷闷。澹兮其若海，飂兮若无止。众人皆有以，而我独顽且鄙。我独异于人，而贵食母。",yi:"众人熙攘、精明、有所依恃，我独淡泊、愚钝、无所归，唯以守道为贵。这是一幅得道者“和光同尘、与俗不同”的自画像。"},
+    {n:21,t:"惟恍惟惚",text:"孔德之容，惟道是从。道之为物，惟恍惟惚。惚兮恍兮，其中有象；恍兮惚兮，其中有物。窈兮冥兮，其中有精；其精甚真，其中有信。自古及今，其名不去，以阅众甫。吾何以知众甫之状哉？以此。",yi:"大德的样子唯道是从。道恍恍惚惚，其中却有形象、有实物、有精质、有信验。自古及今，道之名不灭，凭它观照万物之始。"},
+    {n:22,t:"曲则全",text:"曲则全，枉则直，洼则盈，敝则新，少则得，多则惑。是以圣人抱一为天下式。不自见故明，不自是故彰，不自伐故有功，不自矜故长。夫唯不争，故天下莫能与之争。古之所谓曲则全者，岂虚言哉！诚全而归之。",yi:"委曲反能保全，弯曲反能伸直，低洼反能充盈，破旧反能出新。不自夸、不自是、不自矜，因不争，天下无人能与之争。"},
+    {n:23,t:"希言自然",text:"希言自然。故飘风不终朝，骤雨不终日。孰为此者？天地。天地尚不能久，而况于人乎？故从事于道者，道者同于道，德者同于德，失者同于失。同于道者，道亦乐得之；同于德者，德亦乐得之；同于失者，失亦乐得之。信不足焉，有不信焉。",yi:"少说话才合自然。狂风暴雨尚且不能持久，何况人？你追随什么，就与什么相合；志同道合者，道也乐于接纳。"},
+    {n:24,t:"企者不立",text:"企者不立，跨者不行。自见者不明，自是者不彰，自伐者无功，自矜者不长。其在道也，曰余食赘行。物或恶之，故有道者不处。",yi:"踮脚站不稳，跨步走不远。自我表现、自以为是、自夸自傲者都走不远；这些在道看来是剩饭赘疣，有道者不屑为之。"},
+    {n:25,t:"道法自然",text:"有物混成，先天地生。寂兮寥兮，独立而不改，周行而不殆，可以为天下母。吾不知其名，字之曰道，强为之名曰大。大曰逝，逝曰远，远曰反。故道大，天大，地大，王亦大。域中有四大，而王居其一焉。人法地，地法天，天法道，道法自然。",yi:"有个浑然之物先天地而生，独立不改、周行不殆。勉强叫它“道”、叫它“大”。人取法地，地取法天，天取法道，道取法自然。"},
+    {n:26,t:"重为轻根",text:"重为轻根，静为躁君。是以圣人终日行不离辎重。虽有荣观，燕处超然。奈何万乘之主，而以身轻天下？轻则失本，躁则失君。",yi:"厚重是轻浮的根基，沉静是躁动的主宰。轻浮则失根本，躁动则失主宰。为人处世须厚重沉静。"},
+    {n:27,t:"袭明",text:"善行无辙迹，善言无瑕谪，善数不用筹策，善闭无关楗而不可开，善结无绳约而不可解。是以圣人常善救人，故无弃人；常善救物，故无弃物。是谓袭明。故善人者，不善人之师；不善人者，善人之资。不贵其师，不爱其资，虽智大迷，是谓要妙。",yi:"善于行事不露痕迹，善于救人而不弃一人、一物，这叫“承袭光明”。善人是不善者的老师，不善者是善人的借鉴。"},
+    {n:28,t:"大制不割",text:"知其雄，守其雌，为天下谿。为天下谿，常德不离，复归于婴儿。知其白，守其黑，为天下式。为天下式，常德不忒，复归于无极。知其荣，守其辱，为天下谷。为天下谷，常德乃足，复归于朴。朴散则为器，圣人用之则为官长。故大制不割。",yi:"知雄而守雌、知白而守黑、知荣而守辱，就能常德不离、复归本真。至高的治理浑然一体，不割裂。"},
+    {n:29,t:"去甚去奢去泰",text:"将欲取天下而为之，吾见其不得已。天下神器，不可为也。为者败之，执者失之。故物或行或随，或嘘或吹，或强或羸，或挫或隳。是以圣人去甚，去奢，去泰。",yi:"天下是神圣之物，不可强取硬为；有为必败，把持必失。故圣人去除极端、奢侈与过度。"},
+    {n:30,t:"不以兵强天下",text:"以道佐人主者，不以兵强天下。其事好还。师之所处，荆棘生焉。大军之后，必有凶年。善有果而已，不敢以取强。果而勿矜，果而勿伐，果而勿骄，果而不得已，果而勿强。物壮则老，是谓不道，不道早已。",yi:"用道辅佐君主，不以武力逞强天下。用兵必遭报应，兵祸之后荆棘丛生。达到目的就收手，不矜不伐不骄。盛极则衰，逞强不合道。"},
+    {n:31,t:"恬淡为上",text:"夫佳兵者，不祥之器，物或恶之，故有道者不处。君子居则贵左，用兵则贵右。兵者不祥之器，非君子之器，不得已而用之，恬淡为上。胜而不美，而美之者，是乐杀人。夫乐杀人者，则不可以得志于天下矣。吉事尚左，凶事尚右。偏将军居左，上将军居右，言以丧礼处之。杀人之众，以哀悲泣之；战胜，以丧礼处之。",yi:"兵器是不祥之物，有道者不用。不得已而战，也淡然处之；胜了不庆贺，以丧礼对待，因为胜利即杀戮。"},
+    {n:32,t:"知止不殆",text:"道常无名，朴虽小，天下莫能臣也。侯王若能守之，万物将自宾。天地相合，以降甘露，民莫之令而自均。始制有名，名亦既有，夫亦将知止。知止可以不殆。譬道之在天下，犹川谷之于江海。",yi:"道无名而质朴，虽微小，天下无人能使它臣服。守道则万物自归。有“名”之后要懂得适可而止，知止才能不危。"},
+    {n:33,t:"自知者明",text:"知人者智，自知者明。胜人者有力，自胜者强。知足者富，强行者有志。不失其所者久，死而不亡者寿。",yi:"认识别人是聪明，认识自己才是明达；胜过别人是有力，战胜自己才是刚强。知足即富，坚守本分即久，身死而道存即寿。"},
+    {n:34,t:"大道泛兮",text:"大道泛兮，其可左右。万物恃之而生而不辞，功成不名有。衣养万物而不为主，常无欲，可名于小；万物归焉而不为主，可名为大。以其终不自为大，故能成其大。",yi:"大道无所不在，生养万物而不自居其功、不为主宰。正因从不自以为大，才成就了它的伟大。"},
+    {n:35,t:"执大象",text:"执大象，天下往。往而不害，安平太。乐与饵，过客止。道之出口，淡乎其无味，视之不足见，听之不足闻，用之不足既。",yi:"执守大道，天下人归往而互不相害，安宁太平。道说出口平淡无味，看不见听不着，却取用不尽。"},
+    {n:36,t:"微明",text:"将欲歙之，必固张之；将欲弱之，必固强之；将欲废之，必固兴之；将欲夺之，必固与之。是谓微明。柔弱胜刚强。鱼不可脱于渊，国之利器不可以示人。",yi:"要收敛先扩张、要削弱先增强、要废弃先兴起、要夺取先给予——这是幽微的明察。柔弱能胜刚强，利器不可轻示于人。"},
+    {n:37,t:"道常无为",text:"道常无为而无不为。侯王若能守之，万物将自化。化而欲作，吾将镇之以无名之朴。无名之朴，夫亦将无欲。不欲以静，天下将自定。",yi:"道永远“无为”却无所不为。守道则万物自化；若有私欲萌动，以质朴安定它，无欲而静，天下自定。"},
+    {n:38,t:"处厚处实",text:"上德不德，是以有德；下德不失德，是以无德。上德无为而无以为；下德为之而有以为。上仁为之而无以为；上义为之而有以为。上礼为之而莫之应，则攘臂而扔之。故失道而后德，失德而后仁，失仁而后义，失义而后礼。夫礼者，忠信之薄，而乱之首。前识者，道之华，而愚之始。是以大丈夫处其厚，不居其薄；处其实，不居其华。故去彼取此。",yi:"最高的德不自居有德；标榜德、仁、义、礼，实则是道德衰落的层级。礼是忠信衰薄、祸乱的开端。大丈夫立身淳厚、务实，不尚浮华。"},
+    {n:39,t:"贵以贱为本",text:"昔之得一者：天得一以清，地得一以宁，神得一以灵，谷得一以盈，万物得一以生，侯王得一以为天下贞。其致之，天无以清将恐裂，地无以宁将恐废，神无以灵将恐歇，谷无以盈将恐竭，万物无以生将恐灭，侯王无以贵高将恐蹶。故贵以贱为本，高以下为基。是以侯王自称孤、寡、不谷。此非以贱为本邪？非乎？故致数誉无誉。不欲琭琭如玉，珞珞如石。",yi:"天、地、神、谷、万物、侯王都因“得一”而成就。贵以贱为本、高以下为基，侯王自称孤寡，正是以卑下为根基。"},
+    {n:40,t:"反者道之动",text:"反者道之动，弱者道之用。天下万物生于有，有生于无。",yi:"循环往复是道的运动，柔弱是道的作用。万物生于“有”，而“有”生于“无”。"},
+    {n:41,t:"大器晚成",text:"上士闻道，勤而行之；中士闻道，若存若亡；下士闻道，大笑之。不笑不足以为道。故建言有之：明道若昧，进道若退，夷道若颣，上德若谷，大白若辱，广德若不足，建德若偷，质真若渝，大方无隅，大器晚成，大音希声，大象无形，道隐无名。夫唯道，善贷且成。",yi:"上士闻道勤行，下士闻道大笑——不笑反不足以为道。大道常与表象相反：大器晚成、大音希声、大象无形，唯道能成全万物。"},
+    {n:42,t:"道生一",text:"道生一，一生二，二生三，三生万物。万物负阴而抱阳，冲气以为和。人之所恶，唯孤、寡、不谷，而王公以为称。故物或损之而益，或益之而损。人之所教，我亦教之。强梁者不得其死，吾将以为教父。",yi:"道生一，一再生出万物。万物背阴向阳，阴阳相冲而成和谐。损益相转，强横者不得善终——这是老子要传的教训。"},
+    {n:43,t:"至柔驰骋",text:"天下之至柔，驰骋天下之至坚。无有入无间，吾是以知无为之有益。不言之教，无为之益，天下希及之。",yi:"天下最柔的水，能穿透最坚的物；无形无质能渗入无缝隙之处。故“无为”有益，可惜天下少有人能及。"},
+    {n:44,t:"知足不辱",text:"名与身孰亲？身与货孰多？得与亡孰病？是故甚爱必大费，多藏必厚亡。知足不辱，知止不殆，可以长久。",yi:"名声与生命哪个亲？过分贪爱必有大耗损，过多聚藏必有大损失。知足则不受辱，知止则无危险，可以长久。"},
+    {n:45,t:"大巧若拙",text:"大成若缺，其用不弊。大盈若冲，其用不穷。大直若屈，大巧若拙，大辩若讷。躁胜寒，静胜热。清静为天下正。",yi:"最圆满的似有缺，最充盈的似空虚。大直若屈、大巧若拙、大辩若讷。清静无为，是天下正道。"},
+    {n:46,t:"知足常足",text:"天下有道，却走马以粪。天下无道，戎马生于郊。祸莫大于不知足，咎莫大于欲得。故知足之足，常足矣。",yi:"天下有道则马用来耕田，无道则战马生于郊野。最大的祸是不知足，最大的过是贪得。知足之足，才是恒久的满足。"},
+    {n:47,t:"不出户知天下",text:"不出户，知天下；不窥牖，见天道。其出弥远，其知弥少。是以圣人不行而知，不见而名，不为而成。",yi:"不出门可知天下，不望窗外可见天道；走得越远，所知越少。圣人因守道而能不行而知、不为而成。"},
+    {n:48,t:"为道日损",text:"为学日益，为道日损。损之又损，以至于无为。无为而无不为。取天下常以无事，及其有事，不足以取天下。",yi:"求学是日渐增加，修道是日渐减损，减到“无为”之境。无为才能无所不为；治理天下靠无事，多事反不能成。"},
+    {n:49,t:"圣人无常心",text:"圣人无常心，以百姓心为心。善者吾善之，不善者吾亦善之，德善。信者吾信之，不信者吾亦信之，德信。圣人在天下，歙歙为天下浑其心。百姓皆注其耳目，圣人皆孩之。",yi:"圣人没有自己的成见，以百姓之心为心。无论善恶信疑，都以善与信待之。圣人让天下之心归于浑朴，视百姓如赤子。"},
+    {n:50,t:"出生入死",text:"出生入死。生之徒十有三，死之徒十有三，人之生动之死地亦十有三。夫何故？以其生生之厚。盖闻善摄生者，陆行不遇兕虎，入军不被甲兵。兕无所投其角，虎无所措其爪，兵无所容其刃。夫何故？以其无死地。",yi:"人出而生、入而死。善于养生者，因不蹈死地，故虎兕不伤、刀兵不害。过度求生，反易入死地。"},
+    {n:51,t:"尊道贵德",text:"道生之，德畜之，物形之，势成之。是以万物莫不尊道而贵德。道之尊，德之贵，夫莫之命而常自然。故道生之，德畜之，长之育之，亭之毒之，养之覆之。生而不有，为而不恃，长而不宰，是谓玄德。",yi:"道生万物，德畜养万物。万物尊道贵德，却非命令所致，而是自然。生而不占有、不倚仗、不主宰，就是玄德。"},
+    {n:52,t:"守母",text:"天下有始，以为天下母。既得其母，以知其子；既知其子，复守其母，没身不殆。塞其兑，闭其门，终身不勤。开其兑，济其事，终身不救。见小曰明，守柔曰强。用其光，复归其明，无遗身殃，是为习常。",yi:"天下有个本始，是万物之母。既知其子（万物），又复守其母（道），终身无危。堵住欲念之门则终身无忧，放纵则终身难救。"},
+    {n:53,t:"行于大道",text:"使我介然有知，行于大道，唯施是畏。大道甚夷，而民好径。朝甚除，田甚芜，仓甚虚，服文彩，带利剑，厌饮食，财货有余，是谓盗夸。非道也哉！",yi:"大道很平坦，人却爱走捷径。朝政荒废、田园荒芜、仓库空虚，却衣锦佩剑、饱食有余——这是强盗头子，不合道。"},
+    {n:54,t:"善建不拔",text:"善建者不拔，善抱者不脱，子孙以祭祀不辍。修之于身，其德乃真；修之于家，其德乃余；修之于乡，其德乃长；修之于国，其德乃丰；修之于天下，其德乃普。故以身观身，以家观家，以乡观乡，以国观国，以天下观天下。吾何以知天下然哉？以此。",yi:"善于建树者不可拔除，善于抱持者不会脱落。道修于身、家、乡、国、天下，德随之增长。以自身观照万物，即知天下。"},
+    {n:55,t:"含德之厚",text:"含德之厚，比于赤子。毒虫不螫，猛兽不据，攫鸟不搏。骨弱筋柔而握固。未知牝牡之合而朘作，精之至也。终日号而不嗄，和之至也。知和曰常，知常曰明。益生曰祥，心使气曰强。物壮则老，谓之不道，不道早已。",yi:"德行深厚者如婴儿：毒虫不咬、猛兽不抓、鸟不搏击；筋骨柔弱却握得牢固，哭号终日而不哑，因精气纯和。盛极则衰，逞强不合道。"},
+    {n:56,t:"玄同",text:"知者不言，言者不知。塞其兑，闭其门，挫其锐，解其纷，和其光，同其尘，是谓玄同。故不可得而亲，不可得而疏；不可得而利，不可得而害；不可得而贵，不可得而贱。故为天下贵。",yi:"真知者不言，多言者不真知。挫锐解纷、和光同尘，与道冥合，故不能亲疏、利害、贵贱相分，而为天下最尊贵。"},
+    {n:57,t:"以正治国",text:"以正治国，以奇用兵，以无事取天下。吾何以知其然哉？以此。天下多忌讳，而民弥贫；民多利器，国家滋昏；人多伎巧，奇物滋起；法令滋彰，盗贼多有。故圣人云：我无为而民自化，我好静而民自正，我无事而民自富，我无欲而民自朴。",yi:"以正道治国、以奇谋用兵、以无事取天下。禁忌越多民越贫，法令越繁盗贼越多。故“无为而民自化，无欲而民自朴”。"},
+    {n:58,t:"祸福相倚",text:"其政闷闷，其民淳淳；其政察察，其民缺缺。祸兮福之所倚，福兮祸之所伏。孰知其极？其无正。正复为奇，善复为妖。人之迷，其日固久。是以圣人方而不割，廉而不刿，直而不肆，光而不耀。",yi:"政治宽厚则民风淳朴，苛察则民风浇薄。祸福相倚、正邪相转。圣人方正而不伤人、廉洁而不苛刻、正直而不放肆、光明而不刺眼。"},
+    {n:59,t:"深根固柢",text:"治人事天莫若啬。夫唯啬，是谓早服。早服谓之重积德，重积德则无不克，无不克则莫知其极，莫知其极可以有国，有国之母可以长久。是谓深根固柢，长生久视之道。",yi:"治理人事、奉事天道，莫过于“啬”（爱惜、节俭）。早做准备就是积德，积德则无往不胜，这是深根固本、长生久视之道。"},
+    {n:60,t:"烹小鲜",text:"治大国若烹小鲜。以道莅天下，其鬼不神。非其鬼不神，其神不伤人。非其神不伤人，圣人亦不伤人。夫两不相伤，故德交归焉。",yi:"治理大国像煎小鱼，不可频繁翻动。以道临天下，鬼怪不显灵、不伤人，圣人也不伤人，两不相伤，德便归于一处。"},
+    {n:61,t:"大国者下流",text:"大国者下流，天下之交，天下之牝。牝常以静胜牡，以静为下。故大国以下小国，则取小国；小国以下大国，则取大国。故或下以取，或下而取。大国不过欲兼畜人，小国不过欲入事人。夫两者各得其所欲，大者宜为下。",yi:"大国应像江河下游，居下守静。以谦下对待小国，各得所欲；大者尤其应当处下。"},
+    {n:62,t:"万物之奥",text:"道者万物之奥，善人之宝，不善人之所保。美言可以市尊，美行可以加人。人之不善，何弃之有？故立天子，置三公，虽有拱璧以先驷马，不如坐进此道。古之所以贵此道者何？不曰求以得，有罪以免邪？故为天下贵。",yi:"道是万物的庇荫、善人的珍宝，也是不善者的护佑。美言美行虽可博得尊重，但与其献上珍宝，不如进献此道。道能使求者得、罪者免。"},
+    {n:63,t:"为大于细",text:"为无为，事无事，味无味。大小多少，报怨以德。图难于其易，为大于其细。天下难事必作于易，天下大事必作于细。是以圣人终不为大，故能成其大。夫轻诺必寡信，多易必多难。是以圣人犹难之，故终无难矣。",yi:"以“无为”去为、以“无事”去事。难事从易处入手，大事从细处着手。轻诺必寡信，把事情看得太容易必遇更多困难。"},
+    {n:64,t:"慎终如始",text:"其安易持，其未兆易谋，其脆易泮，其微易散。为之于未有，治之于未乱。合抱之木，生于毫末；九层之台，起于累土；千里之行，始于足下。为者败之，执者失之。是以圣人无为故无败，无执故无失。民之从事，常于几成而败之。慎终如始，则无败事。是以圣人欲不欲，不贵难得之货；学不学，复众人之所过。以辅万物之自然而不敢为。",yi:"在未乱未发时着手最容易。合抱之木起于毫末，千里之行始于足下。人们常在将成时失败，若能慎终如始，就没有败事。"},
+    {n:65,t:"玄德",text:"古之善为道者，非以明民，将以愚之。民之难治，以其智多。故以智治国，国之贼；不以智治国，国之福。知此两者亦稽式。常知稽式，是谓玄德。玄德深矣远矣，与物反矣，然后乃至大顺。",yi:"古时善行道者，不以智巧教民，而是让民归于淳朴。以智巧治国是国家的祸害，不以智巧才是福。懂得这个法则，就是玄德。"},
+    {n:66,t:"善下",text:"江海所以能为百谷王者，以其善下之，故能为百谷王。是以欲上民，必以言下之；欲先民，必以身后之。是以圣人处上而民不重，处前而民不害。是以天下乐推而不厌。以其不争，故天下莫能与之争。",yi:"江海能成为百川之王，因它善于处下。想居于人上，先以言谦下；想领先于人，先把自身放在后面。因不争，天下无人能与之争。"},
+    {n:67,t:"三宝",text:"天下皆谓我道大，似不肖。夫唯大，故似不肖。若肖，久矣其细也夫。我有三宝，持而保之：一曰慈，二曰俭，三曰不敢为天下先。慈故能勇，俭故能广，不敢为天下先故能成器长。今舍慈且勇，舍俭且广，舍后且先，死矣。夫慈，以战则胜，以守则固。天将救之，以慈卫之。",yi:"我有三宝：慈、俭、不敢为天下先。慈能生勇，俭能致广，谦让能成领袖。舍弃三宝而逞勇、奢侈、争先，必死。"},
+    {n:68,t:"不争之德",text:"善为士者不武，善战者不怒，善胜敌者不与，善用人者为之下。是谓不争之德，是谓用人之力，是谓配天古之极。",yi:"善带兵者不逞勇武，善战者不轻易发怒，善胜者不与敌硬拼，善用人者甘居人下。这就是不争之德、用人之力，合乎天道。"},
+    {n:69,t:"哀者胜",text:"用兵有言：吾不敢为主而为客，不敢进寸而退尺。是谓行无行，攘无臂，扔无敌，执无兵。祸莫大于轻敌，轻敌几丧吾宝。故抗兵相加，哀者胜矣。",yi:"用兵之道：不主动挑衅，宁可退让。最大的祸是轻敌。两军对阵，哀悯悲愤的一方反而取胜。"},
+    {n:70,t:"被褐怀玉",text:"吾言甚易知，甚易行。天下莫能知，莫能行。言有宗，事有君。夫唯无知，是以不我知。知我者希，则我者贵。是以圣人被褐怀玉。",yi:"我的道理极易懂、极易行，天下却无人能知、能行。懂我者少，效法我者更可贵。故圣人外披粗衣、内怀美玉。"},
+    {n:71,t:"知不知",text:"知不知上，不知知病。夫唯病病，是以不病。圣人不病，以其病病，是以不病。",yi:"知道自己有所不知，是高明；不懂却自以为懂，是毛病。圣人把毛病当毛病，所以没有毛病。"},
+    {n:72,t:"自知自爱",text:"民不畏威，则大威至。无狎其所居，无厌其所生。夫唯不厌，是以不厌。是以圣人自知不自见，自爱不自贵。故去彼取此。",yi:"当百姓不惧威压，大祸将至。不要逼迫百姓、压榨其生计。圣人自知而不自我炫耀，自爱而不自显高贵。"},
+    {n:73,t:"天网恢恢",text:"勇于敢则杀，勇于不敢则活。此两者或利或害。天之所恶，孰知其故？是以圣人犹难之。天之道，不争而善胜，不言而善应，不召而自来，繟然而善谋。天网恢恢，疏而不失。",yi:"逞勇者死，勇于不敢者生。天道不争而胜、不言而应、不召自来。天网广阔无边，虽稀疏却从不遗漏。"},
+    {n:74,t:"代大匠斫",text:"民不畏死，奈何以死惧之？若使民常畏死，而为奇者，吾得执而杀之，孰敢？常有司杀者杀。夫代司杀者杀，是谓代大匠斫。夫代大匠斫者，希有不伤其手矣。",yi:"百姓若不怕死，用死来吓唬他们有什么用？自有掌管生杀者（道）主之。越俎代庖去杀人，就像替木匠砍木头，很少不伤自己的手。"},
+    {n:75,t:"无以生为",text:"民之饥，以其上食税之多，是以饥。民之难治，以其上之有为，是以难治。民之轻死，以其上求生之厚，是以轻死。夫唯无以生为者，是贤于贵生。",yi:"百姓饥饿，因赋税太重；难以治理，因在上者多事；轻生，因在上者奢求厚生。不贪生之人，胜于过分看重生命的人。"},
+    {n:76,t:"柔弱处上",text:"人之生也柔弱，其死也坚强。万物草木之生也柔脆，其死也枯槁。故坚强者死之徒，柔弱者生之徒。是以兵强则灭，木强则折。强大处下，柔弱处上。",yi:"人活着柔软，死后僵硬；草木生时柔脆，死后枯槁。故刚强属于死亡，柔弱属于生存。兵强则灭，木强则折。"},
+    {n:77,t:"损有余补不足",text:"天之道，其犹张弓与？高者抑之，下者举之；有余者损之，不足者补之。天之道，损有余而补不足。人之道则不然，损不足以奉有余。孰能有余以奉天下？唯有道者。是以圣人为而不恃，功成而不处，其不欲见贤。",yi:"天道像拉弓，高了压低、低了抬高，损有余而补不足。人道却相反，损不足而奉有余。唯有道者能把有余奉献天下，而不自恃其功。"},
+    {n:78,t:"正言若反",text:"天下莫柔弱于水，而攻坚强者莫之能胜，以其无以易之。弱之胜强，柔之胜刚，天下莫不知，莫能行。是以圣人云：受国之垢，是谓社稷主；受国不祥，是为天下王。正言若反。",yi:"天下没有比水更柔弱的，却能攻坚克强。弱能胜强、柔能克刚，人人皆知却无人能行。能承受全国的屈辱，才配为社稷之主。"},
+    {n:79,t:"天道无亲",text:"和大怨，必有余怨，安可以为善？是以圣人执左契而不责于人。有德司契，无德司彻。天道无亲，常与善人。",yi:"调和深重的怨恨，必有余怨未消。圣人手持借据却不向人逼债。有德者如掌契者宽容，天道无偏私，常帮助善人。"},
+    {n:80,t:"小国寡民",text:"小国寡民。使有什伯之器而不用，使民重死而不远徙。虽有舟舆，无所乘之；虽有甲兵，无所陈之。使民复结绳而用之。甘其食，美其服，安其居，乐其俗。邻国相望，鸡犬之声相闻，民至老死不相往来。",yi:"理想的小国寡民：弃用利器、安居乐业、甘食美服、鸡犬相闻而老死不相往来，一幅自足安宁的图景。"},
+    {n:81,t:"为而不争",text:"信言不美，美言不信。善者不辩，辩者不善。知者不博，博者不知。圣人不积，既以为人己愈有，既以与人己愈多。天之道，利而不害；圣人之道，为而不争。",yi:"真实的话不华美，华美的话不真实。圣人不积私，愈施予愈富有。天道利而不害，圣人之道为而不争。"}
+  ],
+  /* 生僻/易错字注音（渲染时自动为原文中的这些字加注音） */
+  shengpi: {
+    "徼":"jiào","毂":"gǔ","牝":"pìn","橐":"tuó","籥":"yuè","刍":"chú","埏":"shān","埴":"zhí","牖":"yǒu","輻":"fú","畋":"tián","皦":"jiǎo","惚":"hū","恍":"huǎng","窈":"yǎo","冥":"míng","谿":"xī","洼":"wā","窪":"wā","敝":"bì","矜":"jīn","赘":"zhuì","辙":"zhé","瑕":"xiá","谪":"zhé","楗":"jiàn","兕":"sì","攫":"jué","螫":"shì","朘":"zuī","嗄":"shà","歙":"xī","攘":"rǎng","扔":"rēng","莅":"lì","琭":"lù","珞":"luò","颣":"lèi","蹶":"jué","繟":"chǎn","斫":"zhuó","翕":"xī","抟":"tuán","涤":"dí","湛":"zhàn","渊":"yuān","盅":"zhōng","輜":"zī","隳":"huī","弑":"shì","闷":"mèn","淳":"chún","忒":"tè","翛":"xiāo","窕":"tiǎo","盎":"àng","渥":"wò","辙":"zhé","纇":"lèi","谔":"è","謇":"jiǎn","颻":"yáo","颰":"bá","颯":"sà","瞠":"chēng","盱":"xū","眇":"miǎo","儵":"shū","橛":"jué","鈐":"qián","賁":"bēn","偈":"jì","偻":"lǚ","虺":"huǐ","蜴":"yì","擐":"huàn","闃":"qù","籥":"yuè","廬":"lú","輿":"yú","楗":"jiàn","纆":"mò","縛":"fù","儉":"jiǎn","嗇":"sè","褊":"biǎn","舛":"chuǎn","讋":"zhé","譟":"zào","譁":"huá","蹠":"zhí","踦":"qī","跂":"qí","竅":"qiào","鑿":"záo","鸞":"luán","驥":"jì","騁":"chěng","駒":"jū","麑":"ní","麋":"mí","獷":"guǎng","狷":"juàn","獱":"bīn","狖":"yòu","猨":"yuán","猱":"náo","蝮":"fù","蚖":"yuán","蜮":"yù","蠆":"chài","螘":"yǐ","螟":"míng","蜎":"yuān","蛻":"tuì","蟪":"huì","蟪":"huì","蛄":"gū","蜩":"tiáo","螗":"táng","螳":"táng","蟬":"chán","蟊":"máo","螻":"lóu","蟻":"yǐ","蠹":"dù","蠱":"gǔ","蠡":"lí","罍":"léi","斝":"jiǎ","觥":"gōng","觴":"shāng","醴":"lǐ","醪":"láo","醮":"jiào","醢":"hǎi","醯":"xī","饔":"yōng","饗":"xiǎng","餔":"bū","餒":"něi","餕":"jùn","餑":"bō","餡":"xiàn","餗":"sù","餬":"hú","餮":"tiè","饕":"tāo","饉":"jǐn","饞":"chán"
+  }
+};
+</script>
+<script>
+(function(){
+  "use strict";
+  var DDJ = window.DDJ;
+  var KEY = "ddj_notes_v1";
+  var notes = load();
+  var editingId = null;
+  var curChapter = nextChapter();
+
+  /* ---------- 工具 ---------- */
+  function $(id){return document.getElementById(id)}
+  function load(){
+    try{return JSON.parse(localStorage.getItem(KEY))||[]}
+    catch(e){return []}
+  }
+  function save(){
+    try{localStorage.setItem(KEY, JSON.stringify(notes))}catch(e){}
+  }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function todayStr(){
+    var d=new Date(),m=d.getMonth()+1,dd=d.getDate();
+    return d.getFullYear()+"-"+String(m).padStart(2,"0")+"-"+String(dd).padStart(2,"0");
+  }
+  function doneChapters(){
+    var s={};notes.forEach(function(n){if(n.chapter)s[n.chapter]=1});
+    return Object.keys(s).map(Number).sort(function(a,b){return a-b});
+  }
+  function nextChapter(){
+    var d=doneChapters();
+    if(!d.length)return 1;
+    var mx=d[d.length-1];
+    return mx<81?mx+1:mx;
+  }
+  function toast(msg){
+    var t=$("toast");t.textContent=msg;t.classList.add("show");
+    clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show")},1800);
+  }
+
+  /* ---------- 章节选择 ---------- */
+  function fillSelect(){
+    var sel=$("chapter"),html="";
+    DDJ.chapters.forEach(function(c){
+      html+='<option value="'+c.n+'">第 '+c.n+' 章 · '+esc(c.t)+'</option>';
+    });
+    sel.innerHTML=html;sel.value=curChapter;
+  }
+
+  /* ---------- 注音 + 断句 ---------- */
+  function rubyOn(){return $("ruby").checked}
+  function annotate(text){
+    if(!rubyOn())return esc(text);
+    var out="";
+    for(var i=0;i<text.length;i++){
+      var ch=text[i];
+      if(DDJ.shengpi[ch]){out+='<ruby>'+ch+'<rt>'+DDJ.shengpi[ch]+'</rt></ruby>'}
+      else{out+=esc(ch)}
+    }
+    return out;
+  }
+  function splitJu(text){
+    // 用 match 按句末标点切分（避免 lookbehind 在老 iOS 上不支持）
+    var parts = text.match(/[^。？！；：]*[。？！；：]?/g) || [];
+    return parts.filter(function(s){return s.trim().length});
+  }
+
+  /* ---------- 渲染诵读 ---------- */
+  function renderRecital(){
+    var c=DDJ.chapters[curChapter-1];
+    $("rtitle").innerHTML="第 "+c.n+" 章 · "+esc(c.t)+"<small>"+c.text.length+" 字</small>";
+    var html="";
+    splitJu(c.text).forEach(function(s,i){
+      html+='<span class="ju" data-i="'+i+'">'+annotate(s)+'</span>';
+    });
+    $("rtext").innerHTML=html;
+    $("ryi").textContent=c.yi;
+    updatePreview();
+    refreshAudioState();
+  }
+  function updatePreview(){
+    var c=DDJ.chapters[curChapter-1];
+    $("preview").textContent="「"+c.text.slice(0,28)+"…」";
+  }
+
+  /* ---------- 真人音频存储（IndexedDB） ---------- */
+  var _idb=null;
+  function openIDB(){
+    return new Promise(function(res,rej){
+      if(!("indexedDB" in window)){rej(new Error("no-idb"));return}
+      if(_idb){res(_idb);return}
+      var r=indexedDB.open("ddj_audio",1);
+      r.onupgradeneeded=function(e){e.target.result.createObjectStore("ch",{keyPath:"n"})};
+      r.onsuccess=function(e){_idb=e.target.result;res(_idb)};
+      r.onerror=function(e){rej(e.target.error)};
+    });
+  }
+  function getAudio(n){
+    return openIDB().then(function(db){
+      return new Promise(function(res,rej){
+        var t=db.transaction("ch","readonly").objectStore("ch").get(n);
+        t.onsuccess=function(){res(t.result?t.result.b:null)};
+        t.onerror=function(){rej(t.error)};
+      });
+    }).catch(function(){return null});
+  }
+  function putAudio(n,blob){
+    return openIDB().then(function(db){
+      return new Promise(function(res,rej){
+        var t=db.transaction("ch","readwrite").objectStore("ch").put({n:n,b:blob});
+        t.onsuccess=function(){res()};t.onerror=function(){rej(t.error)};
+      });
+    });
+  }
+  function delAudio(n){
+    return openIDB().then(function(db){
+      return new Promise(function(res,rej){
+        var t=db.transaction("ch","readwrite").objectStore("ch").delete(n);
+        t.onsuccess=function(){res()};t.onerror=function(){rej(t.error)};
+      });
+    });
+  }
+
+  /* ---------- 朗读（真人音频优先，TTS 兜底） ---------- */
+  var speaking=false,juIdx=0,sentences=[],realAudio=null;
+  function pickVoice(){
+    if(!("speechSynthesis" in window))return null;
+    var vs=speechSynthesis.getVoices();
+    return vs.find(function(v){return /zh[-_]CN/i.test(v.lang)}) ||
+           vs.find(function(v){return /zh/i.test(v.lang)}) || null;
+  }
+  function clearHi(){document.querySelectorAll(".ju.active").forEach(function(e){e.classList.remove("active")})}
+  function hi(i){
+    clearHi();
+    var el=document.querySelector('.ju[data-i="'+i+'"]');
+    if(el)el.classList.add("active");
+  }
+  function refreshAudioState(){
+    probeLocal(curChapter,function(hasLocal){
+      if(hasLocal){
+        $("speak").textContent="播放离线音频";
+        $("clearAudio").classList.add("hidden");
+        $("importAudio").classList.add("hidden");
+        return;
+      }
+      getAudio(curChapter).then(function(blob){
+        var has=!!blob;
+        $("speak").textContent=has?"播放真人朗读":"朗读本章";
+        $("clearAudio").classList.toggle("hidden",!has);
+        $("importAudio").classList.toggle("hidden",has);
+        $("importAudio").textContent=has?"更换音频":"导入真人音频";
+      });
+    });
+  }
+  function pad2(n){return String(n).padStart(2,"0")}
+  function probeLocal(n,cb){
+    var exts=["mp3","wav"];
+    (function tryNext(i){
+      if(i>=exts.length){cb(false,null);return}
+      var a=new Audio("audio/ch"+pad2(n)+"."+exts[i]);
+      a.preload="metadata";
+      a.oncanplaythrough=function(){cb(true,exts[i])};
+      a.onerror=function(){tryNext(i+1)};
+      a.load();
+    })(0);
+  }
+  function speakChapter(){
+    probeLocal(curChapter,function(hasLocal,ext){
+      if(hasLocal){playLocal(ext);return}
+      getAudio(curChapter).then(function(blob){
+        if(blob){playReal(blob)}else{ttsSpeak()}
+      });
+    });
+  }
+  function playLocal(ext){
+    stopAll(true);
+    realAudio=new Audio("audio/ch"+pad2(curChapter)+"."+(ext||"mp3"));
+    realAudio.playbackRate=parseFloat($("rate").value);
+    realAudio.onended=function(){speaking=false;$("speak").disabled=false;realAudio=null;clearHi()};
+    realAudio.onerror=function(){speaking=false;$("speak").disabled=false;realAudio=null;toast("音频加载失败")};
+    speaking=true;$("speak").disabled=true;
+    clearHi();toast("离线音频播放中…");
+    realAudio.play();
+  }
+  function playReal(blob){
+    stopAll(true);
+    realAudio=new Audio(URL.createObjectURL(blob));
+    realAudio.playbackRate=parseFloat($("rate").value);
+    realAudio.onended=function(){speaking=false;$("speak").disabled=false;realAudio=null;clearHi()};
+    realAudio.onerror=function(){speaking=false;$("speak").disabled=false;realAudio=null;toast("音频播放失败")};
+    speaking=true;$("speak").disabled=true;
+    clearHi();toast("真人朗读中…");
+    realAudio.play();
+  }
+  function ttsSpeak(){
+    if(!("speechSynthesis" in window)){toast("此浏览器不支持语音朗读");return}
+    var c=DDJ.chapters[curChapter-1];
+    speechSynthesis.cancel();
+    sentences=splitJu(c.text);juIdx=0;speaking=true;
+    $("speak").disabled=true;
+    step();
+  }
+  function step(){
+    if(juIdx>=sentences.length){stopSpeak(true);return}
+    hi(juIdx);
+    var u=new SpeechSynthesisUtterance(sentences[juIdx]);
+    u.lang="zh-CN";u.rate=parseFloat($("rate").value);
+    var v=pickVoice();if(v)u.voice=v;
+    u.onend=function(){juIdx++;step()};
+    u.onerror=function(){juIdx++;step()};
+    speechSynthesis.speak(u);
+  }
+  function stopAll(keepBtn){
+    if("speechSynthesis" in window)speechSynthesis.cancel();
+    if(realAudio){try{realAudio.pause()}catch(e){};realAudio=null}
+    if(!keepBtn){speaking=false;$("speak").disabled=false}
+  }
+  function stopSpeak(finished){
+    stopAll(false);
+    clearHi();
+  }
+
+  /* ---------- 渲染进度 ---------- */
+  function renderProgress(){
+    var done=doneChapters(),n=done.length;
+    $("num").textContent=n;
+    $("pct").textContent=Math.round(n/81*100)+"%";
+    $("bar").style.width=(n/81*100)+"%";
+    var html="";
+    for(var i=1;i<=81;i++){
+      var cls="cell"+(done.indexOf(i)>=0?" done":"")+(i===curChapter?" cur":"");
+      var lbl=done.indexOf(i)>=0?i:"";
+      html+='<div class="'+cls+'" data-c="'+i+'" title="第 '+i+' 章 · '+DDJ.chapters[i-1].t+'">'+lbl+'</div>';
+    }
+    $("grid").innerHTML=html;
+  }
+  function renderTags(){
+    var done=doneChapters();
+    if(!done.length){$("tags").innerHTML='<span class="empty">还没开始，去上方打卡第一章吧。</span>';return}
+    $("tags").innerHTML=done.map(function(n){
+      return '<span class="tag" data-c="'+n+'">第 <b>'+n+'</b> 章 · '+esc(DDJ.chapters[n-1].t)+'</span>';
+    }).join("");
+  }
+
+  /* ---------- 渲染历史 ---------- */
+  function renderHistory(){
+    var q=($("search").value||"").trim();
+    var list=notes.slice().sort(function(a,b){return b.ts-a.ts});
+    if(q){
+      var qn=parseInt(q,10);
+      list=list.filter(function(n){
+        if(qn && n.chapter===qn)return true;
+        return (n.note||"").indexOf(q)>=0 || ("第"+n.chapter+"章").indexOf(q)>=0;
+      });
+    }
+    if(!list.length){
+      $("history").innerHTML='<p class="empty">'+(q?"没有匹配的记录":"还没有记录。")+'</p>';
+      return;
+    }
+    $("history").innerHTML=list.map(function(n){
+      var c=DDJ.chapters[n.chapter-1];
+      return '<div class="item" data-id="'+n.id+'">'+
+        '<div class="meta"><span class="chap">第 '+n.chapter+' 章 · '+esc(c.t)+'</span><span>'+esc(n.date)+'</span></div>'+
+        '<div class="body">'+esc(n.note||"（无感悟）")+'</div>'+
+        '<div class="ops"><button class="edit">编辑</button><button class="del">删除</button></div>'+
+      '</div>';
+    }).join("");
+  }
+
+  /* ---------- 打卡保存 / 编辑 / 删除 ---------- */
+  function submit(){
+    var date=$("date").value||todayStr();
+    var ch=parseInt($("chapter").value,10);
+    var note=$("note").value.trim();
+    if(editingId!=null){
+      var it=notes.find(function(n){return n.id===editingId});
+      if(it){it.date=date;it.chapter=ch;it.note=note}
+      editingId=null;exitEdit();toast("已更新");
+    }else{
+      if(!note){toast("写一句感悟再记吧");$("note").focus();return}
+      notes.push({id:Date.now(),date:date,chapter:ch,note:note,ts:Date.now()});
+      toast("记下了 · 第 "+ch+" 章");
+    }
+    save();curChapter=ch;refresh();
+  }
+  function exitEdit(){
+    editingId=null;
+    $("cancel").classList.add("hidden");
+    $("editHint").classList.add("hidden");
+    $("save").textContent="记下这一章";
+    $("note").value="";$("date").value=todayStr();
+  }
+  function refresh(){
+    fillSelect();renderRecital();renderProgress();renderTags();renderHistory();
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  function bind(){
+    $("chapter").addEventListener("change",function(){
+      curChapter=parseInt(this.value,10);
+      renderRecital();renderProgress();
+      $("recital").scrollIntoView({behavior:"smooth"});
+    });
+    $("grid").addEventListener("click",function(e){
+      var c=e.target.closest(".cell");if(!c)return;
+      curChapter=parseInt(c.dataset.c,10);
+      $("chapter").value=curChapter;
+      refresh();
+      $("recital").scrollIntoView({behavior:"smooth"});
+    });
+    $("tags").addEventListener("click",function(e){
+      var t=e.target.closest(".tag");if(!t)return;
+      curChapter=parseInt(t.dataset.c,10);
+      $("chapter").value=curChapter;
+      refresh();
+      $("recital").scrollIntoView({behavior:"smooth"});
+    });
+    $("save").addEventListener("click",submit);
+    $("cancel").addEventListener("click",exitEdit);
+    $("speak").addEventListener("click",speakChapter);
+    $("stop").addEventListener("click",function(){stopSpeak(false)});
+    $("ruby").addEventListener("change",renderRecital);
+    $("importAudio").addEventListener("click",function(){$("audioFile").click()});
+    $("audioFile").addEventListener("change",function(e){
+      var f=e.target.files[0];if(!f)return;
+      if(f.size>30*1024*1024){toast("文件太大（限 30MB）");e.target.value="";return}
+      var rd=new FileReader();
+      rd.onload=function(){
+        putAudio(curChapter,new Blob([rd.result],{type:f.type})).then(function(){
+          toast("第 "+curChapter+" 章真人音频已保存");refreshAudioState();
+        }).catch(function(){toast("此浏览器不支持本地音频存储")});
+      };
+      rd.readAsArrayBuffer(f);
+      e.target.value="";
+    });
+    $("clearAudio").addEventListener("click",function(){
+      delAudio(curChapter).then(function(){toast("已清除本章音频");refreshAudioState()});
+    });
+    $("rate").addEventListener("change",function(){
+      if(realAudio){try{realAudio.playbackRate=parseFloat(this.value)}catch(e){}}
+    });
+    $("search").addEventListener("input",renderHistory);
+    $("exportBtn").addEventListener("click",exportNotes);
+    $("importBtn").addEventListener("click",function(){$("importFile").click()});
+    $("importFile").addEventListener("change",function(e){
+      var f=e.target.files[0];if(!f)return;
+      importNotes(f);e.target.value="";
+    });
+    $("history").addEventListener("click",function(e){
+      var btn=e.target;
+      var item=e.target.closest(".item");if(!item)return;
+      var id=parseInt(item.dataset.id,10);
+      var n=notes.find(function(x){return x.id===id});
+      if(btn.classList.contains("del")){
+        if(confirm("删除第 "+n.chapter+" 章这条记录？")){
+          notes=notes.filter(function(x){return x.id!==id});
+          save();refresh();toast("已删除");
+        }
+      }else if(btn.classList.contains("edit")){
+        editingId=id;
+        $("date").value=n.date;$("chapter").value=n.chapter;$("note").value=n.note||"";
+        curChapter=n.chapter;
+        $("save").textContent="保存修改";
+        $("cancel").classList.remove("hidden");
+        $("editHint").classList.remove("hidden");
+        refresh();
+        $("recital").scrollIntoView({behavior:"smooth"});
+      }
+    });
+  }
+
+  /* ---------- 备份：导出 / 导入 ---------- */
+  function exportNotes(){
+    var data={app:"daodejing-daily",version:1,exportedAt:new Date().toISOString(),notes:notes};
+    var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="daodejing_backup_"+todayStr().replace(/-/g,"")+".json";
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},600);
+    toast("备份已导出");
+  }
+  function importNotes(file){
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var d=JSON.parse(rd.result);
+        if(!d||!Array.isArray(d.notes)){toast("备份文件格式不对");return}
+        var map={};
+        notes.forEach(function(n){if(n&&n.id)map[n.id]=n});
+        d.notes.forEach(function(n){if(n&&n.id)map[n.id]=n});
+        notes=Object.keys(map).map(function(k){return map[k]});
+        save();refresh();toast("已导入 "+d.notes.length+" 条记录");
+      }catch(e){toast("备份文件无法解析")}
+    };
+    rd.readAsText(file);
+  }
+
+  /* ---------- 初始化 ---------- */
+  $("date").value=todayStr();
+  fillSelect();renderRecital();renderProgress();renderTags();renderHistory();
+  bind();
+})();
+</script>
+</body>
+</html>
